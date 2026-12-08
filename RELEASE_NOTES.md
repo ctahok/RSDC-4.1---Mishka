@@ -1,5 +1,30 @@
 # Mishka Release Notes
 
+## Version 1.3.9 (2026-12-08)
+
+### 🎯 What's New
+- **Resizable Settings Window**: Settings dialog now supports resizing (`CanResize` with `460×400` minimum size) and defaults to `500×520`.
+- **Wrapped Setting Labels**: `"Stop jiggling when user touches mouse/keyboard"` wraps cleanly and fits without clipping.
+- **Live Settings Updates**: Changes to jiggle interval, user-activity pause, and inactivity timeout apply immediately while jiggling is running.
+
+### 🐛 Bug Fixes
+- Fixed `MouseSimulator.JiggleLoop()` ignoring `isPausedByUserActivity`, which caused mouse jiggling to continue even when user activity was detected.
+- Fixed `GetLastInputInfo` P/Invoke call by initializing `LASTINPUTINFO.cbSize` (`Marshal.SizeOf<LASTINPUTINFO>()`) so Windows input idle detection works reliably.
+- Fixed `MainWindow.ShowSettings()` not propagating updated jiggle settings to an already-running `MouseSimulator`.
+
+### 🔧 Technical Improvements
+- **Build Quality**: Clean Release build and publish with 0 errors and 0 warnings (`artifacts/output/Mishka.exe`).
+- **Versioning**: `Mishka.csproj` (`Version`, `AssemblyVersion`, `FileVersion`, `InformationalVersion`) set to `1.3.9`.
+
+---
+
+## Version 1.3.6 (2026-11-23)
+
+- Fixed About window version text layout and .NET SDK 11 publish (`PublishSingleFile=false`).
+- Added assembly version metadata and fixed P/Invoke and nullable compiler warnings.
+
+---
+
 ## Version 1.1.1 (2026-02-17)
 
 ### 🎯 What's New

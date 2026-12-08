@@ -1,10 +1,24 @@
 # Project State - Mishka Application
 
-## Current Phase: Release v1.1.1 Complete
+## Current Phase: Release v1.3.9 Complete
 
-### Date: 2026-02-17
+### Date: 2026-12-08
 
 ## Completed Tasks
+
+### ✅ Release v1.3.9 Published (2026-12-08)
+1. **User Activity Auto-Pause Fix**
+   - Fixed `GetLastInputInfo` P/Invoke (`ref LASTINPUTINFO`) and initialized `cbSize` before calling
+   - Updated `MouseSimulator.JiggleLoop()` to skip cursor movement while `isPausedByUserActivity` is `true`
+   - Added `MouseSimulator.UpdateSettings(...)` and wired it into `MainWindow.ShowSettings()` so changes apply live while running
+2. **Settings Window UI & Resizing**
+   - Enabled window resizing (`ResizeMode="CanResize"`, `Width="500"`, `Height="520"`, `MinWidth="460"`, `MinHeight="400"`)
+   - Wrapped `"Stop jiggling when user touches mouse/keyboard"` in a `TextBlock` with `TextWrapping="Wrap"`
+3. **Version, Docs & Executable**
+   - Bumped `Mishka.csproj` version metadata (`Version`, `AssemblyVersion`, `FileVersion`, `InformationalVersion`) to `1.3.9`
+   - Updated `README.MD`, `artifacts/Mishka/README.md`, `RELEASE_NOTES.md`, `artifacts/00_project_state.md`, `artifacts/00_decision_journal.md`, and `.planning/codebase/`
+   - Published `artifacts/output/Mishka.exe` (v1.3.9) with 0 warnings and 0 errors
+   - Tagged `v1.3.9` and pushed to `origin/1.1`
 
 ### ✅ Release v1.1.1 Published (2026-02-17)
 1. **Version Updates**

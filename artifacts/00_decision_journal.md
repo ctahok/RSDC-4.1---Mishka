@@ -351,3 +351,20 @@ Used null-conditional operators (`?.`) to safely handle potential null values.
 - Commit `94f3df7`: Screen lock prevention fix
 - Commit `6dfdd82`: Build warnings cleanup
 
+---
+
+## Decision: Fix User Activity Auto-Pause & Settings Window Layout (v1.3.9 - 2026-12-08)
+
+### Root Causes Identified
+1. **`GetLastInputInfo` P/Invoke failure**: `GetLastInputInfo(out LASTINPUTINFO)` left `cbSize` as `0`, causing Win32 `GetLastInputInfo` to return `false` on every poll.
+2. **Ignored pause flag**: `MouseSimulator.JiggleLoop()` never checked `isPausedByUserActivity`, so cursor movement continued even when paused.
+3. **Stale settings while running**: `MainWindow.ShowSettings()` did not push updated interval/activity settings to an already-running `MouseSimulator`.
+4. **Settings window clipping**: `SettingsWindow.xaml` used `ResizeMode="NoResize"` at `450px` width with an unwrapped `CheckBox` string.
+
+### Changes Applied
+- Changed `GetLastInputInfo` to `ref LASTINPUTINFO` with `cbSize = (uint)Marshal.SizeOf<LASTINPUTINFO>()` and `unchecked((uint)Environment.TickCount)`.
+- Guarded `JiggleLoop()` cursor movement with `if (!isPausedByUserActivity)`.
+- Added `MouseSimulator.UpdateSettings(...)` and invoked it from `MainWindow.ShowSettings()` when `MouseSimulator.IsRunning` is `true`.
+- Updated `SettingsWindow.xaml` to `ResizeMode="CanResize"` (`500×520`, min `460×400`) and wrapped the checkbox label in `<TextBlock TextWrapping="Wrap"/>`.
+- Bumped `Mishka.csproj` to `1.3.9` and published `artifacts/output/Mishka.exe`.
+

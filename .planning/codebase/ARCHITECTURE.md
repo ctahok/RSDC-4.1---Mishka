@@ -1,6 +1,6 @@
 # Architecture
 
-**Analysis Date:** 2026-02-12
+**Analysis Date:** 2026-12-08
 
 ## Pattern Overview
 
@@ -41,20 +41,21 @@
   - `StartupManager`: Windows startup registry management.
 
 **Core Logic:**
-- Purpose: The actual mouse movement simulation.
+- Purpose: The actual mouse movement simulation and user activity monitoring.
 - Location: `artifacts/Mishka/MouseSimulator.cs`
 - Pattern: Static service with P/Invoke.
-- Depends on: `user32.dll` (Windows API).
+- Depends on: `user32.dll` (`SetCursorPos`, `GetCursorPos`, `GetLastInputInfo`), `kernel32.dll` (`SetThreadExecutionState`).
 
 ## Data Flow
 
 **Jiggle Activation:**
 
 1. **Trigger:** User clicks checkbox OR Hotkey pressed OR Schedule triggers.
-2. **Orchestrator:** `MainWindow.xaml.cs` receives event/input.
-3. **State Update:** Updates UI (Zen mode check, Status text).
-4. **Action:** Calls `MouseSimulator.Start()`.
-5. **Persistence:** Saves state via `SettingsManager.Save()`.
+2. **Orchestrator:** `MainWindow.xaml.cs` receives event/input (applying optional `StartDelayTimer` countdown).
+3. **State Update:** Updates UI (Status text, Pause/Running indicator).
+4. **Action:** Calls `MouseSimulator.Start()` (or `MouseSimulator.UpdateSettings()` if settings change while running).
+5. **Activity Monitoring:** `UserActivityMonitorLoop` polls `GetLastInputInfo` (with initialized `cbSize`) to pause/resume `JiggleLoop` based on `StopOnUserActivity` and `UserInactivityTimeoutSeconds`.
+6. **Persistence:** Saves state via `SettingsManager.Save()`.
 
 **Startup Flow:**
 

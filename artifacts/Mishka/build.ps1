@@ -56,6 +56,10 @@ if ($InstallPSModule) {
     }
 }
 
+# Stop any running Mishka instance so output binaries can be updated
+Get-Process -Name "Mishka" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+Start-Sleep -Milliseconds 500
+
 # Determine output directory
 if ($Install) {
     $outputDir = Join-Path ${env:ProgramFiles} "Mishka"
