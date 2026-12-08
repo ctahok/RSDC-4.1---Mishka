@@ -1,4 +1,4 @@
-# Mishka: Advanced Mouse Jiggler Suite 🖱️ v1.3.6
+# Mishka: Advanced Mouse Jiggler Suite 🖱️ v1.3.9
 
 Mishka is a professional-grade Windows utility designed to keep your system active and prevent screen lock or sleep. It offers both a polished GUI application and a PowerShell CLI module for automation.
 
@@ -9,6 +9,7 @@ Mishka is a professional-grade Windows utility designed to keep your system acti
 - **Intelligent Scheduling**: Automate jiggling based on your working hours.
 - **Global Accessibility**: Use customizable hotkeys to show/hide the app instantly.
 - **High Compatibility**: Supports both physical and virtual (Zen) jiggle modes.
+- **Smart Activity Detection**: Automatically pauses jiggling when you touch the mouse or keyboard and resumes after configurable inactivity.
 
 ## 📂 Project Organization
 

@@ -1,11 +1,11 @@
-# Mishka 🖱️ v1.3.6
+# Mishka 🖱️ v1.3.9
 
 Mishka (Russian for "Little Mouse") is a robust, high-visibility mouse jiggler application for Windows 11. It prevents screen saver activation and system sleep by simulating mouse activity with advanced features like scheduled automation, global hotkeys, and system tray integration.
 
 ## ✨ Features
 
 - 🖱️ **System Tray Integration**: Minimize to tray to keep your taskbar clean. Double-click to restore.
-- ⚙️ **Advanced Settings**: Configure jiggle intervals, startup behavior, and global hotkeys.
+- ⚙️ **Advanced Settings**: Configure jiggle intervals, start delay, user-activity auto-pause, inactivity timeout, startup behavior, and global hotkeys in a resizable settings window.
 - ⌨️ **Global Hotkeys**: Show or hide the application from anywhere using a custom key combination (Default: `Ctrl+Shift+J`).
 - 🛡️ **Conflict Detection**: Automatically detects if your chosen hotkey is already in use by another application and prevents saving problematic shortcuts.
 - 📅 **Scheduled Automation**: Set specific days and times for Mishka to work automatically (e.g., Mon-Fri, 09:00 - 17:00).
@@ -18,16 +18,12 @@ Mishka (Russian for "Little Mouse") is a robust, high-visibility mouse jiggler a
 - 🔍 **Runtime Validation**: Automatically detects if the required .NET 8 Runtime is missing and provides a direct download link.
 - 🛠️ **Robust Stability**: Thread-safe implementation with comprehensive error handling to prevent hangs and crashes.
 
-## 🆕 What's New in v1.3.6
+## 🆕 What's New in v1.3.9
 
-- **Fixed**: About window version text was overlapping/not visible — fixed grid layout (added spacer row, removed hardcoded version text)
-- **Fixed**: Build failure with .NET SDK 11 (`GenerateBundle` task crash) by disabling single-file publishing; `Mishka.exe` now runs alongside its required DLLs
-- **Added**: Assembly version metadata (`AssemblyVersion`, `FileVersion`, `InformationalVersion` all set to 1.3.6)
-- **Fixed**: Missing P/Invoke declarations for `GetLastInputInfo` (user32.dll) and `SetThreadExecutionState` (kernel32.dll) that prevented compilation
-- **Fixed**: Missing static field declarations (`userActivityMonitorThread`, `userActivityMonitorRunning`, `isPausedByUserActivity`, `stopOnUserActivity`, `userInactivityTimeoutSeconds`) in `MouseSimulator.cs`
-- **Fixed**: Duplicate local variable `modStr` in `MainWindow.xaml.cs` `UpdateStatus()` method
-- **Fixed**: Nullable dereference warnings in `SettingsWindow.xaml.cs`
-- **Improved**: Zen mode now performs tiny, barely-visible cursor movements to prevent screensaver activation (previously only prevented sleep/display-off)
+- **Fixed**: "Stop jiggling when user touches mouse/keyboard" now properly pauses jiggling on user input (`GetLastInputInfo` `cbSize` initialization and pause check in `JiggleLoop`)
+- **Fixed**: Updating jiggle settings in the Settings dialog now applies immediately while jiggling is running
+- **Fixed**: Settings window is now resizable (`CanResize` with minimum dimensions) and the `"Stop jiggling when user touches mouse/keyboard"` label wraps cleanly without clipping
+- **Updated**: Assembly version metadata (`AssemblyVersion`, `FileVersion`, `InformationalVersion`) bumped to `1.3.9`
 
 ## 📋 System Requirements
 
