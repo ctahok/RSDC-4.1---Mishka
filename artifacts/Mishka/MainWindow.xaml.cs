@@ -367,6 +367,12 @@ namespace Mishka
                 
                 // Update schedule
                 scheduleManager?.UpdateSettings(settings);
+
+                // Apply updated jiggle settings if currently running
+                if (MouseSimulator.IsRunning)
+                {
+                    MouseSimulator.UpdateSettings(settings.IntervalMs, settings.StopOnUserActivity, settings.UserInactivityTimeoutSeconds);
+                }
                 
                 // Update UI
                 InitializeUI();

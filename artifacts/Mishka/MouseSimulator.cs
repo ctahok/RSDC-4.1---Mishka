@@ -16,7 +16,7 @@ namespace Mishka
         static extern void mouse_event(uint dwFlags, uint dx, uint dy, uint dwData, int dwExtraInfo);
 
         [DllImport("user32.dll")]
-        static extern bool GetLastInputInfo(out LASTINPUTINFO plii);
+        static extern bool GetLastInputInfo(ref LASTINPUTINFO plii);
 
         [DllImport("kernel32.dll")]
         static extern uint SetThreadExecutionState(uint esFlags);
@@ -86,6 +86,18 @@ namespace Mishka
             StatusChanged?.Invoke(null, EventArgs.Empty);
         }
         
+        public static void UpdateSettings(int interval, bool stopOnUserActivity, int userInactivityTimeoutSeconds)
+        {
+            intervalMs = interval;
+            MouseSimulator.stopOnUserActivity = stopOnUserActivity;
+            MouseSimulator.userInactivityTimeoutSeconds = userInactivityTimeoutSeconds;
+
+            if (!stopOnUserActivity && isPausedByUserActivity)
+            {
+                Resume();
+            }
+        }
+
         public static void Pause()
         {
             isPausedByUserActivity = true;
@@ -121,9 +133,13 @@ namespace Mishka
             {
                 try
                 {
-                    if (GetLastInputInfo(out LASTINPUTINFO lastInputInfo))
+                    var lastInputInfo = new LASTINPUTINFO
                     {
-                        uint currentTicks = (uint)Environment.TickCount;
+                        cbSize = (uint)Marshal.SizeOf<LASTINPUTINFO>()
+                    };
+                    if (GetLastInputInfo(ref lastInputInfo))
+                    {
+                        uint currentTicks = unchecked((uint)Environment.TickCount);
                         uint idleTicks = currentTicks - lastInputInfo.dwTime;
                         int idleSeconds = (int)(idleTicks / 1000);
 
@@ -157,29 +173,32 @@ namespace Mishka
         {
             while (isRunning)
             {
-                try
+                if (!isPausedByUserActivity)
                 {
-                    if (zenMode)
+                    try
                     {
-                        // Zen mode: Minimal cursor movement (barely noticeable) to prevent screensaver
-                        // Refresh the execution state to keep system awake
-                        SetThreadExecutionState(ES_CONTINUOUS | ES_DISPLAY_REQUIRED | ES_SYSTEM_REQUIRED);
+                        if (zenMode)
+                        {
+                            // Zen mode: Minimal cursor movement (barely noticeable) to prevent screensaver
+                            // Refresh the execution state to keep system awake
+                            SetThreadExecutionState(ES_CONTINUOUS | ES_DISPLAY_REQUIRED | ES_SYSTEM_REQUIRED);
 
-                        GetCursorPos(out POINT point);
-                        SetCursorPos(point.X + 1, point.Y);
-                        Thread.Sleep(10);
-                        SetCursorPos(point.X, point.Y);
+                            GetCursorPos(out POINT point);
+                            SetCursorPos(point.X + 1, point.Y);
+                            Thread.Sleep(10);
+                            SetCursorPos(point.X, point.Y);
+                        }
+                        else
+                        {
+                            // Physical mode: Minimal cursor movement (barely noticeable)
+                            GetCursorPos(out POINT point);
+                            SetCursorPos(point.X + 1, point.Y);
+                            Thread.Sleep(10);
+                            SetCursorPos(point.X, point.Y);
+                        }
                     }
-                    else
-                    {
-                        // Physical mode: Minimal cursor movement (barely noticeable)
-                        GetCursorPos(out POINT point);
-                        SetCursorPos(point.X + 1, point.Y);
-                        Thread.Sleep(10);
-                        SetCursorPos(point.X, point.Y);
-                    }
+                    catch { }
                 }
-                catch { }
                 
                 Thread.Sleep(intervalMs);
             }
