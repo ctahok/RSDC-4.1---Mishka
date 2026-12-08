@@ -7,14 +7,14 @@
 ```
 /mnt/c/TFS/Mishka/
 ├── artifacts/
-│   ├── Mishka/             # Main Project Source Code (v1.3.9)
+│   ├── Mishka/             # Main Project Source Code (v1.3.10)
 │   │   ├── bin/            # Build outputs
 │   │   ├── obj/            # Intermediate build files
 │   │   ├── *.xaml          # UI Definitions (MainWindow, Resizable SettingsWindow, AboutWindow)
 │   │   ├── *.cs            # Source files (App, Windows, Managers)
 │   │   ├── build.ps1       # PowerShell build & publish script
 │   │   ├── rebuild.bat     # Clean rebuild script (stops running Mishka.exe, publishes to ../output)
-│   │   └── Mishka.csproj   # Project Configuration (Version 1.3.9)
+│   │   └── Mishka.csproj   # Project Configuration (Version 1.3.10)
 │   └── output/             # Published executable output (Mishka.exe & runtime deps)
 ├── RSDC 4.1 - Mishka.sln   # Solution File
 └── skills/                 # Agentic skills documentation

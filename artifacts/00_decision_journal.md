@@ -368,3 +368,11 @@ Used null-conditional operators (`?.`) to safely handle potential null values.
 - Updated `SettingsWindow.xaml` to `ResizeMode="CanResize"` (`500×520`, min `460×400`) and wrapped the checkbox label in `<TextBlock TextWrapping="Wrap"/>`.
 - Bumped `Mishka.csproj` to `1.3.9` and published `artifacts/output/Mishka.exe`.
 
+---
+
+## Decision: Fix AboutWindow Clipping & Build Script Lock Handling (v1.3.10 - 2026-12-08)
+
+- **Issue**: `AboutWindow.xaml` used a fixed `Height="350"`, which clipped the bottom `©Copyright "iliko" 2026` line under Windows DPI/chrome sizing.
+- **Fix**: Switched `AboutWindow.xaml` to `SizeToContent="Height"` (`Width="420"`) with a `15px` spacer row.
+- **Build Reliability**: Added `Stop-Process` for running `Mishka` instances in `build.ps1` before `dotnet publish` so `artifacts/output/Mishka.exe` always updates cleanly.
+

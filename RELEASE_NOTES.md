@@ -1,5 +1,16 @@
 # Mishka Release Notes
 
+## Version 1.3.10 (2026-12-08)
+
+### 🐛 Bug Fixes
+- Fixed `AboutWindow` clipping the bottom copyright line (`©Copyright "iliko" 2026`) by using `SizeToContent="Height"` and explicit spacer row height (`15px`).
+
+### 🔧 Technical Improvements
+- Updated `artifacts/Mishka/build.ps1` to stop any running `Mishka.exe` instance before publishing so `artifacts/output/Mishka.exe` always updates cleanly.
+- Bumped `Mishka.csproj` version metadata (`Version`, `AssemblyVersion`, `FileVersion`, `InformationalVersion`) to `1.3.10`.
+
+---
+
 ## Version 1.3.9 (2026-12-08)
 
 ### 🎯 What's New

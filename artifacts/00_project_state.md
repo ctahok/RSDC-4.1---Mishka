@@ -1,10 +1,18 @@
 # Project State - Mishka Application
 
-## Current Phase: Release v1.3.9 Complete
+## Current Phase: Release v1.3.10 Complete
 
 ### Date: 2026-12-08
 
 ## Completed Tasks
+
+### ✅ Release v1.3.10 Published (2026-12-08)
+1. **About Window Layout Fix**
+   - Updated `AboutWindow.xaml` to `Width="420"` with `SizeToContent="Height"` and a `15px` spacer row so the copyright line is never clipped
+2. **Build & Executable Update**
+   - Updated `build.ps1` to stop any running `Mishka.exe` before publishing
+   - Bumped `Mishka.csproj` version metadata to `1.3.10` and published `artifacts/output/Mishka.exe`
+   - Updated all `.md` documentation files and pushed `v1.3.10` to `origin/1.1`
 
 ### ✅ Release v1.3.9 Published (2026-12-08)
 1. **User Activity Auto-Pause Fix**
