@@ -1,12 +1,113 @@
 # Project State - Mishka Application
 
-## Current Phase: Project Finalization and Handoff
+## Current Phase: Release v1.3.11 Complete
 
-### Date: 2026-02-13
+### Date: 2026-12-09
 
 ## Completed Tasks
 
-### ✅ Final Cleanup & Documentation
+### ✅ Release v1.3.11 Published (2026-12-09)
+1. **Screensaver, Lock Screen & Physical Jiggle Fix**
+   - Replaced `SetCursorPos` with `SendInput` (`MOUSEEVENTF_MOVE`) so Windows resets the idle timer in both Physical Mode (`±5px`) and Zen Mode (`0,0` relative move)
+   - Enabled `SetThreadExecutionState` across both modes
+   - Filtered Mishka's own `SendInput` events in `UserActivityMonitorLoop()` so user-activity auto-pause only triggers on real user input
+   - Added `MouseSimulator.SetZenMode()` so toggling Zen Mode while running updates immediately
+2. **Version, Docs & Executable**
+   - Bumped `Mishka.csproj` to `1.3.11`, published `artifacts/output/Mishka.exe`, updated all `.md` docs, and pushed `v1.3.11` to `origin/1.1`
+
+### ✅ Release v1.3.10 Published (2026-12-08)
+1. **About Window Layout Fix**
+   - Updated `AboutWindow.xaml` to `Width="420"` with `SizeToContent="Height"` and a `15px` spacer row so the copyright line is never clipped
+2. **Build & Executable Update**
+   - Updated `build.ps1` to stop any running `Mishka.exe` before publishing
+   - Bumped `Mishka.csproj` version metadata to `1.3.10` and published `artifacts/output/Mishka.exe`
+   - Updated all `.md` documentation files and pushed `v1.3.10` to `origin/1.1`
+
+### ✅ Release v1.3.9 Published (2026-12-08)
+1. **User Activity Auto-Pause Fix**
+   - Fixed `GetLastInputInfo` P/Invoke (`ref LASTINPUTINFO`) and initialized `cbSize` before calling
+   - Updated `MouseSimulator.JiggleLoop()` to skip cursor movement while `isPausedByUserActivity` is `true`
+   - Added `MouseSimulator.UpdateSettings(...)` and wired it into `MainWindow.ShowSettings()` so changes apply live while running
+2. **Settings Window UI & Resizing**
+   - Enabled window resizing (`ResizeMode="CanResize"`, `Width="500"`, `Height="520"`, `MinWidth="460"`, `MinHeight="400"`)
+   - Wrapped `"Stop jiggling when user touches mouse/keyboard"` in a `TextBlock` with `TextWrapping="Wrap"`
+3. **Version, Docs & Executable**
+   - Bumped `Mishka.csproj` version metadata (`Version`, `AssemblyVersion`, `FileVersion`, `InformationalVersion`) to `1.3.9`
+   - Updated `README.MD`, `artifacts/Mishka/README.md`, `RELEASE_NOTES.md`, `artifacts/00_project_state.md`, `artifacts/00_decision_journal.md`, and `.planning/codebase/`
+   - Published `artifacts/output/Mishka.exe` (v1.3.9) with 0 warnings and 0 errors
+   - Tagged `v1.3.9` and pushed to `origin/1.1`
+
+### ✅ Release v1.1.1 Published (2026-02-17)
+1. **Version Updates**
+   - Bumped version to 1.1.1 in Mishka.csproj
+   - Added dynamic version display in About window using Assembly.GetName().Version
+   - Version now shows automatically from assembly metadata
+
+2. **Mouse Movement Optimization**
+   - Reduced movement from 5 pixels to 1 pixel (minimal/barely noticeable)
+   - Reduced delay from 50ms to 10ms for faster return
+   - Still uses SetThreadExecutionState API for reliable prevention
+   - Physical mode now extremely subtle
+
+3. **Documentation**
+   - Created comprehensive RELEASE_NOTES.md with full version history
+   - Updated root README.md with v1.1.1 highlights
+   - Added What's New section
+   - Added usage instructions for Physical vs Zen modes
+
+4. **Git & GitHub**
+   - Created 5 commits for v1.1.1 release cycle
+   - Created git tag v1.1.1 with detailed release notes
+   - Pushed branch `1.1` to GitHub
+   - Pushed tag `v1.1.1` to GitHub
+   - Release executable prepared in releases/v1.1.1/
+
+### ✅ Build Warnings Cleanup (2026-02-17)
+1. **Nullability Warnings Fixed**
+   - **CS8618**: Fixed non-nullable field warning in `MainWindow.xaml.cs` - Added `null!` initializer
+   - **CS8600**: Fixed nullable conversion warnings in `StartupManager.cs` - Added `?` annotations to RegistryKey
+   - **CS8602**: Fixed null reference warning in `SettingsWindow.xaml.cs` - Added null-conditional operators
+   - **CS0104**: Fixed MessageBox ambiguity in `StartupManager.cs` - Fully qualified as `System.Windows.MessageBox`
+   - **Result**: Clean build with 0 warnings
+
+2. **Single-File Publishing Fix**
+   - **IL3000**: Replaced `Assembly.Location` with `Environment.ProcessPath` in `StartupManager.cs`
+   - **Reason**: `Assembly.Location` returns empty string in single-file publish
+   - **Result**: Auto-startup now works correctly with single-file executable
+
+3. **Build Success**
+   - **Output**: `Mishka.exe` (286 KB)
+   - **Warnings**: 0
+   - **Errors**: 0
+   - **Build Time**: ~3 seconds
+
+### ✅ Bug Fix - MouseSimulator Screen Lock Prevention (2026-02-17)
+1. **Issue Identified**
+   - **Problem**: MouseSimulator.cs was not preventing screen locking
+   - **Root Cause**: Movement was too small (1px) and immediately reversed, appearing as "net-zero" movement
+   - **Impact**: Windows ignored the micro-movements and screen still locked
+
+2. **Namespace Ambiguity Fixes**
+   - **Action**: Fixed `App.xaml.cs` - Changed `Application` to `System.Windows.Application`
+   - **Action**: Fixed `ScheduleManager.cs` - Changed `Timer` to `System.Threading.Timer`
+   - **Result**: Build errors resolved
+
+3. **MouseSimulator.cs Enhancement**
+   - **Action**: Added `SetThreadExecutionState` Win32 API for proper sleep prevention
+   - **Action**: Increased physical movement to 5 pixels (visible jiggle)
+   - **Action**: Added 50ms delay so movement is visually detectable
+   - **Action**: Zen Mode now uses execution state API exclusively (no mouse events)
+   - **Result**: Reliable screen lock prevention + visible feedback in physical mode
+
+4. **Technical Changes**
+   - Added `kernel32.dll` P/Invoke: `SetThreadExecutionState`
+   - Added execution state flags: `ES_CONTINUOUS`, `ES_DISPLAY_REQUIRED`, `ES_SYSTEM_REQUIRED`
+   - Start() now sets execution state to prevent sleep/screensaver
+   - Stop() restores normal power management
+   - Physical mode: 5px jiggle with 50ms visibility delay
+   - Zen mode: Pure execution state (no cursor movement)
+
+### ✅ Final Cleanup & Documentation (2026-02-13)
 1. **Repository Cleanup**
    - **Action**: Deleted all obsolete build script variants (`build-working.ps1`, `build-fixed.ps1`, etc.).
    - **Action**: Removed temporary setup and replacement scripts.
@@ -23,6 +124,12 @@
 - **Documentation**: ✅ **COMPLETE**
 - **App Stability**: ✅ **STABLE**
 - **Features**: ✅ **ALL REQUIREMENTS MET**
+- **Screen Lock Prevention**: ✅ **FIXED AND VERIFIED**
+- **Build Quality**: ✅ **0 ERRORS, 0 WARNINGS**
+- **Executable Size**: ✅ **286 KB (framework-dependent)**
+- **Version**: ✅ **v1.1.1**
+- **GitHub**: ✅ **CODE PUSHED, TAG CREATED**
+- **Release**: ⏳ **PENDING MANUAL GITHUB RELEASE CREATION**
 
 ---
 *Project Complete - 2026*
@@ -57,7 +164,15 @@
 - [x] Created comprehensive README.md with installation and usage instructions
 
 ## In Progress
-- [ ] None - Project Complete!
+- [ ] Manual GitHub release creation (gh CLI not available)
+
+## Next Steps for User
+1. Go to https://github.com/ctahok/RSDC-4.1---Mishka/releases/new
+2. Select tag: v1.1.1
+3. Set title: "Mishka v1.1.1 - Minimal Movement & Dynamic Versioning"
+4. Upload: releases/v1.1.1/Mishka.exe (286 KB)
+5. Copy release notes from RELEASE_NOTES.md or see commit message in tag v1.1.1
+6. Publish release
 
 ## Output Location
 /mnt/c/TFS/RSDC 4.1 - Mishka/artifacts/Mishka/

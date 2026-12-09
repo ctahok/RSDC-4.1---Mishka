@@ -2,7 +2,8 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="About Mishka" 
-        Height="350" Width="400"
+        Width="420"
+        SizeToContent="Height"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize">
     
@@ -10,7 +11,8 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="15"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         
@@ -43,14 +45,14 @@
                     <TextBlock Text="View on GitHub"/>
                 </Hyperlink>
             </TextBlock>
-            <TextBlock Text="Version 1.1.0"
+            <TextBlock x:Name="txtVersion"
                        FontSize="12"
                        Foreground="{StaticResource ForegroundBrush}"
                        HorizontalAlignment="Center"/>
         </StackPanel>
         
         <!-- Copyright -->
-        <TextBlock Grid.Row="3" 
+        <TextBlock Grid.Row="4" 
                    Text="©Copyright &#x22;iliko&#x22; 2026"
                    Style="{StaticResource CopyrightTextStyle}"/>
         

@@ -1,11 +1,11 @@
-# Mishka 🖱️
+# Mishka 🖱️ v1.3.11
 
 Mishka (Russian for "Little Mouse") is a robust, high-visibility mouse jiggler application for Windows 11. It prevents screen saver activation and system sleep by simulating mouse activity with advanced features like scheduled automation, global hotkeys, and system tray integration.
 
 ## ✨ Features
 
 - 🖱️ **System Tray Integration**: Minimize to tray to keep your taskbar clean. Double-click to restore.
-- ⚙️ **Advanced Settings**: Configure jiggle intervals, startup behavior, and global hotkeys.
+- ⚙️ **Advanced Settings**: Configure jiggle intervals, start delay, user-activity auto-pause, inactivity timeout, startup behavior, and global hotkeys in a resizable settings window.
 - ⌨️ **Global Hotkeys**: Show or hide the application from anywhere using a custom key combination (Default: `Ctrl+Shift+J`).
 - 🛡️ **Conflict Detection**: Automatically detects if your chosen hotkey is already in use by another application and prevents saving problematic shortcuts.
 - 📅 **Scheduled Automation**: Set specific days and times for Mishka to work automatically (e.g., Mon-Fri, 09:00 - 17:00).
@@ -13,10 +13,31 @@ Mishka (Russian for "Little Mouse") is a robust, high-visibility mouse jiggler a
 - 👻 **Tray-Only Mode**: "Start Minimized" option allows the app to launch directly to the system tray without showing a window.
 - 🎯 **Dual Jiggle Modes**:
   - **Physical Mode**: Slightly moves the mouse cursor back and forth.
-  - **Zen Mode**: Virtual movement that keeps the cursor Visually still while the system detects activity.
+  - **Zen Mode**: Minimal, barely-visible cursor movement (1 pixel) that prevents screensaver activation and system sleep without being distracting.
 - 🎨 **High-Visibility UI**: A clean, modern Fluent 2-inspired light theme with maximum contrast for better accessibility.
 - 🔍 **Runtime Validation**: Automatically detects if the required .NET 8 Runtime is missing and provides a direct download link.
 - 🛠️ **Robust Stability**: Thread-safe implementation with comprehensive error handling to prevent hangs and crashes.
+
+## 🆕 What's New in v1.3.11
+
+- **Fixed**: Screensaver & screen lock prevention now works reliably in both **Physical Mode** and **Zen Mode** by using Win32 `SendInput` (`MOUSEEVENTF_MOVE`) instead of `SetCursorPos` (which did not reset Windows' input idle timer)
+- **Fixed**: Physical Mode now visibly jiggles the cursor (`±5px` via `SendInput`) while resetting the Windows idle timer; Zen Mode sends `0,0` relative `SendInput` to reset the idle timer without moving the cursor
+- **Fixed**: User-activity auto-pause (`GetLastInputInfo`) now distinguishes Mishka's own `SendInput` events from real user mouse/keyboard input
+- **Fixed**: Toggling **Zen jiggle?** while jiggling is already running now switches modes immediately via `MouseSimulator.SetZenMode()`
+- **Updated**: Assembly version metadata (`AssemblyVersion`, `FileVersion`, `InformationalVersion`) bumped to `1.3.11`
+
+### Previous (v1.3.10)
+
+- **Fixed**: About window bottom copyright line was clipped — switched `AboutWindow.xaml` to `SizeToContent="Height"` with clean row spacing so all text is fully visible
+- **Improved**: `build.ps1` now stops any running `Mishka.exe` process before publishing so `artifacts/output/Mishka.exe` always updates cleanly
+- **Updated**: Assembly version metadata (`AssemblyVersion`, `FileVersion`, `InformationalVersion`) bumped to `1.3.10`
+
+### Previous (v1.3.9)
+
+- **Fixed**: "Stop jiggling when user touches mouse/keyboard" now properly pauses jiggling on user input (`GetLastInputInfo` `cbSize` initialization and pause check in `JiggleLoop`)
+- **Fixed**: Updating jiggle settings in the Settings dialog now applies immediately while jiggling is running
+- **Fixed**: Settings window is now resizable (`CanResize` with minimum dimensions) and the `"Stop jiggling when user touches mouse/keyboard"` label wraps cleanly without clipping
+- **Updated**: Assembly version metadata (`AssemblyVersion`, `FileVersion`, `InformationalVersion`) bumped to `1.3.9`
 
 ## 📋 System Requirements
 

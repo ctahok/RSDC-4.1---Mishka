@@ -1,19 +1,21 @@
 # Codebase Structure
 
-**Analysis Date:** 2026-02-12
+**Analysis Date:** 2026-12-09
 
 ## Directory Layout
 
 ```
-/mnt/c/TFS/RSDC 4.1 - Mishka/
-├── .tmp/                   # Temporary/Intermediate files (contains MouseJiggler project)
+/mnt/c/TFS/Mishka/
 ├── artifacts/
-│   └── Mishka/             # Main Project Source Code
-│       ├── bin/            # Build outputs
-│       ├── obj/            # Intermediate build files
-│       ├── *.xaml          # UI Definitions
-│       ├── *.cs            # Source files (App, Windows, Managers)
-│       └── *.csproj        # Project Configuration
+│   ├── Mishka/             # Main Project Source Code (v1.3.11)
+│   │   ├── bin/            # Build outputs
+│   │   ├── obj/            # Intermediate build files
+│   │   ├── *.xaml          # UI Definitions (MainWindow, Resizable SettingsWindow, AboutWindow)
+│   │   ├── *.cs            # Source files (App, Windows, Managers)
+│   │   ├── build.ps1       # PowerShell build & publish script
+│   │   ├── rebuild.bat     # Clean rebuild script (stops running Mishka.exe, publishes to ../output)
+│   │   └── Mishka.csproj   # Project Configuration (Version 1.3.11)
+│   └── output/             # Published executable output (Mishka.exe & runtime deps)
 ├── RSDC 4.1 - Mishka.sln   # Solution File
 └── skills/                 # Agentic skills documentation
 ```
@@ -81,4 +83,4 @@
 
 ---
 
-*Structure analysis: 2026-02-12*
+*Structure analysis: 2026-12-09*
