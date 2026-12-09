@@ -244,7 +244,12 @@ namespace Mishka
         {
             settings.ZenMode = true;
             SettingsManager.Save(settings);
-            if (settings.EnableJiggle)
+            if (MouseSimulator.IsRunning)
+            {
+                MouseSimulator.SetZenMode(true);
+                UpdateStatus();
+            }
+            else if (settings.EnableJiggle)
             {
                 StartJiggling();
             }
@@ -254,7 +259,12 @@ namespace Mishka
         {
             settings.ZenMode = false;
             SettingsManager.Save(settings);
-            if (settings.EnableJiggle)
+            if (MouseSimulator.IsRunning)
+            {
+                MouseSimulator.SetZenMode(false);
+                UpdateStatus();
+            }
+            else if (settings.EnableJiggle)
             {
                 StartJiggling();
             }

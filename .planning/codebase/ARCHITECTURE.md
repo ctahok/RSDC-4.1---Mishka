@@ -1,6 +1,6 @@
 # Architecture
 
-**Analysis Date:** 2026-12-08
+**Analysis Date:** 2026-12-09
 
 ## Pattern Overview
 
@@ -44,7 +44,7 @@
 - Purpose: The actual mouse movement simulation and user activity monitoring.
 - Location: `artifacts/Mishka/MouseSimulator.cs`
 - Pattern: Static service with P/Invoke.
-- Depends on: `user32.dll` (`SetCursorPos`, `GetCursorPos`, `GetLastInputInfo`), `kernel32.dll` (`SetThreadExecutionState`).
+- Depends on: `user32.dll` (`SendInput`, `GetCursorPos`, `GetLastInputInfo`), `kernel32.dll` (`SetThreadExecutionState`).
 
 ## Data Flow
 

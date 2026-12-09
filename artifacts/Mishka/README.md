@@ -1,4 +1,4 @@
-# Mishka 🖱️ v1.3.10
+# Mishka 🖱️ v1.3.11
 
 Mishka (Russian for "Little Mouse") is a robust, high-visibility mouse jiggler application for Windows 11. It prevents screen saver activation and system sleep by simulating mouse activity with advanced features like scheduled automation, global hotkeys, and system tray integration.
 
@@ -18,7 +18,15 @@ Mishka (Russian for "Little Mouse") is a robust, high-visibility mouse jiggler a
 - 🔍 **Runtime Validation**: Automatically detects if the required .NET 8 Runtime is missing and provides a direct download link.
 - 🛠️ **Robust Stability**: Thread-safe implementation with comprehensive error handling to prevent hangs and crashes.
 
-## 🆕 What's New in v1.3.10
+## 🆕 What's New in v1.3.11
+
+- **Fixed**: Screensaver & screen lock prevention now works reliably in both **Physical Mode** and **Zen Mode** by using Win32 `SendInput` (`MOUSEEVENTF_MOVE`) instead of `SetCursorPos` (which did not reset Windows' input idle timer)
+- **Fixed**: Physical Mode now visibly jiggles the cursor (`±5px` via `SendInput`) while resetting the Windows idle timer; Zen Mode sends `0,0` relative `SendInput` to reset the idle timer without moving the cursor
+- **Fixed**: User-activity auto-pause (`GetLastInputInfo`) now distinguishes Mishka's own `SendInput` events from real user mouse/keyboard input
+- **Fixed**: Toggling **Zen jiggle?** while jiggling is already running now switches modes immediately via `MouseSimulator.SetZenMode()`
+- **Updated**: Assembly version metadata (`AssemblyVersion`, `FileVersion`, `InformationalVersion`) bumped to `1.3.11`
+
+### Previous (v1.3.10)
 
 - **Fixed**: About window bottom copyright line was clipped — switched `AboutWindow.xaml` to `SizeToContent="Height"` with clean row spacing so all text is fully visible
 - **Improved**: `build.ps1` now stops any running `Mishka.exe` process before publishing so `artifacts/output/Mishka.exe` always updates cleanly

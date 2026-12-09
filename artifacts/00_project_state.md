@@ -1,10 +1,19 @@
 # Project State - Mishka Application
 
-## Current Phase: Release v1.3.10 Complete
+## Current Phase: Release v1.3.11 Complete
 
-### Date: 2026-12-08
+### Date: 2026-12-09
 
 ## Completed Tasks
+
+### ✅ Release v1.3.11 Published (2026-12-09)
+1. **Screensaver, Lock Screen & Physical Jiggle Fix**
+   - Replaced `SetCursorPos` with `SendInput` (`MOUSEEVENTF_MOVE`) so Windows resets the idle timer in both Physical Mode (`±5px`) and Zen Mode (`0,0` relative move)
+   - Enabled `SetThreadExecutionState` across both modes
+   - Filtered Mishka's own `SendInput` events in `UserActivityMonitorLoop()` so user-activity auto-pause only triggers on real user input
+   - Added `MouseSimulator.SetZenMode()` so toggling Zen Mode while running updates immediately
+2. **Version, Docs & Executable**
+   - Bumped `Mishka.csproj` to `1.3.11`, published `artifacts/output/Mishka.exe`, updated all `.md` docs, and pushed `v1.3.11` to `origin/1.1`
 
 ### ✅ Release v1.3.10 Published (2026-12-08)
 1. **About Window Layout Fix**

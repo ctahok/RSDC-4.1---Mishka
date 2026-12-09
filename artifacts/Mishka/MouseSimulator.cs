@@ -6,14 +6,11 @@ namespace Mishka
 {
     public static class MouseSimulator
     {
-        [DllImport("user32.dll")]
-        static extern bool SetCursorPos(int x, int y);
-        
+        [DllImport("user32.dll", SetLastError = true)]
+        static extern uint SendInput(uint nInputs, INPUT[] pInputs, int cbSize);
+
         [DllImport("user32.dll")]
         static extern bool GetCursorPos(out POINT lpPoint);
-        
-        [DllImport("user32.dll")]
-        static extern void mouse_event(uint dwFlags, uint dx, uint dy, uint dwData, int dwExtraInfo);
 
         [DllImport("user32.dll")]
         static extern bool GetLastInputInfo(ref LASTINPUTINFO plii);
@@ -35,6 +32,51 @@ namespace Mishka
             public uint dwTime;
         }
 
+        [StructLayout(LayoutKind.Sequential)]
+        struct INPUT
+        {
+            public uint type;
+            public InputUnion u;
+        }
+
+        [StructLayout(LayoutKind.Explicit)]
+        struct InputUnion
+        {
+            [FieldOffset(0)] public MOUSEINPUT mi;
+            [FieldOffset(0)] public KEYBDINPUT ki;
+            [FieldOffset(0)] public HARDWAREINPUT hi;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        struct MOUSEINPUT
+        {
+            public int dx;
+            public int dy;
+            public uint mouseData;
+            public uint dwFlags;
+            public uint time;
+            public IntPtr dwExtraInfo;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        struct KEYBDINPUT
+        {
+            public ushort wVk;
+            public ushort wScan;
+            public uint dwFlags;
+            public uint time;
+            public IntPtr dwExtraInfo;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        struct HARDWAREINPUT
+        {
+            public uint uMsg;
+            public ushort wParamL;
+            public ushort wParamH;
+        }
+
+        const uint INPUT_MOUSE = 0;
         const uint MOUSEEVENTF_MOVE = 0x0001;
         
         // Execution State flags to prevent screen saver and sleep
@@ -51,6 +93,9 @@ namespace Mishka
         private static volatile int intervalMs = 1000;
         private static volatile int userInactivityTimeoutSeconds = 30;
         private static volatile bool userActivityMonitorRunning = false;
+        private static uint lastSimulatedInputTick = 0;
+        private static POINT lastSimulatedCursorPos = new POINT();
+        private static readonly object simLock = new object();
         
         public static event EventHandler? StatusChanged;
         
@@ -63,6 +108,9 @@ namespace Mishka
             MouseSimulator.stopOnUserActivity = stopOnUserActivity;
             MouseSimulator.userInactivityTimeoutSeconds = userInactivityTimeoutSeconds;
             isRunning = true;
+            isPausedByUserActivity = false;
+
+            SetThreadExecutionState(ES_CONTINUOUS | ES_DISPLAY_REQUIRED | ES_SYSTEM_REQUIRED);
             
             jiggleThread = new Thread(JiggleLoop);
             jiggleThread.IsBackground = true;
@@ -86,6 +134,12 @@ namespace Mishka
             StatusChanged?.Invoke(null, EventArgs.Empty);
         }
         
+        public static void SetZenMode(bool virtualMode)
+        {
+            zenMode = virtualMode;
+            StatusChanged?.Invoke(null, EventArgs.Empty);
+        }
+
         public static void UpdateSettings(int interval, bool stopOnUserActivity, int userInactivityTimeoutSeconds)
         {
             intervalMs = interval;
@@ -143,7 +197,30 @@ namespace Mishka
                         uint idleTicks = currentTicks - lastInputInfo.dwTime;
                         int idleSeconds = (int)(idleTicks / 1000);
 
-                        if (idleSeconds < 2)
+                        bool isOwnSimulatedInput = false;
+                        if (!isPausedByUserActivity)
+                        {
+                            uint simTick;
+                            POINT simPos;
+                            lock (simLock)
+                            {
+                                simTick = lastSimulatedInputTick;
+                                simPos = lastSimulatedCursorPos;
+                            }
+
+                            int deltaFromSim = unchecked((int)(lastInputInfo.dwTime - simTick));
+                            if (simTick != 0 && deltaFromSim >= -20 && deltaFromSim <= 60)
+                            {
+                                if (GetCursorPos(out POINT currentPos) &&
+                                    Math.Abs(currentPos.X - simPos.X) <= 2 &&
+                                    Math.Abs(currentPos.Y - simPos.Y) <= 2)
+                                {
+                                    isOwnSimulatedInput = true;
+                                }
+                            }
+                        }
+
+                        if (!isOwnSimulatedInput && idleSeconds < 2)
                         {
                             if (isRunning && !isPausedByUserActivity && stopOnUserActivity)
                             {
@@ -169,6 +246,37 @@ namespace Mishka
         public static bool StopOnUserActivity => stopOnUserActivity;
         public static int UserInactivityTimeoutSeconds => userInactivityTimeoutSeconds;
         
+        private static void SendMouseMove(int dx, int dy)
+        {
+            var inputs = new INPUT[]
+            {
+                new INPUT
+                {
+                    type = INPUT_MOUSE,
+                    u = new InputUnion
+                    {
+                        mi = new MOUSEINPUT
+                        {
+                            dx = dx,
+                            dy = dy,
+                            mouseData = 0,
+                            dwFlags = MOUSEEVENTF_MOVE,
+                            time = 0,
+                            dwExtraInfo = IntPtr.Zero
+                        }
+                    }
+                }
+            };
+
+            lock (simLock)
+            {
+                lastSimulatedInputTick = unchecked((uint)Environment.TickCount);
+                SendInput(1, inputs, Marshal.SizeOf<INPUT>());
+                lastSimulatedInputTick = unchecked((uint)Environment.TickCount);
+                GetCursorPos(out lastSimulatedCursorPos);
+            }
+        }
+
         private static void JiggleLoop()
         {
             while (isRunning)
@@ -177,24 +285,21 @@ namespace Mishka
                 {
                     try
                     {
+                        // Keep system and display awake in both modes
+                        SetThreadExecutionState(ES_CONTINUOUS | ES_DISPLAY_REQUIRED | ES_SYSTEM_REQUIRED);
+
                         if (zenMode)
                         {
-                            // Zen mode: Minimal cursor movement (barely noticeable) to prevent screensaver
-                            // Refresh the execution state to keep system awake
-                            SetThreadExecutionState(ES_CONTINUOUS | ES_DISPLAY_REQUIRED | ES_SYSTEM_REQUIRED);
-
-                            GetCursorPos(out POINT point);
-                            SetCursorPos(point.X + 1, point.Y);
-                            Thread.Sleep(10);
-                            SetCursorPos(point.X, point.Y);
+                            // Zen mode: 0-pixel relative mouse input resets Windows idle timer
+                            // (prevents screensaver and lock screen) without moving the cursor
+                            SendMouseMove(0, 0);
                         }
                         else
                         {
-                            // Physical mode: Minimal cursor movement (barely noticeable)
-                            GetCursorPos(out POINT point);
-                            SetCursorPos(point.X + 1, point.Y);
-                            Thread.Sleep(10);
-                            SetCursorPos(point.X, point.Y);
+                            // Physical mode: Visible cursor jiggle + resets Windows idle timer
+                            SendMouseMove(5, 0);
+                            Thread.Sleep(50);
+                            SendMouseMove(-5, 0);
                         }
                     }
                     catch { }

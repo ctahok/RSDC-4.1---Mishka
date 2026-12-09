@@ -1,5 +1,18 @@
 # Mishka Release Notes
 
+## Version 1.3.11 (2026-12-09)
+
+### 🐛 Bug Fixes
+- **Screensaver & Screen Lock Prevention**: Replaced `SetCursorPos` with Win32 `SendInput` (`MOUSEEVENTF_MOVE`) in `MouseSimulator.cs` so Windows resets the session idle timer in both Physical Mode (`±5px`) and Zen Mode (`0,0` relative move). Also enabled `SetThreadExecutionState` in both modes.
+- **Visible Physical Jiggle**: Physical Mode now moves the cursor `±5px` with a `50ms` pause so movement is visible.
+- **Self-Input Filtering**: Updated `UserActivityMonitorLoop()` to distinguish Mishka's own `SendInput` calls from real user input so auto-pause doesn't trigger on itself.
+- **Live Zen Mode Toggle**: Added `MouseSimulator.SetZenMode()` and wired it into `MainWindow` so toggling Zen Mode while running takes effect immediately.
+
+### 🔧 Technical Improvements
+- Bumped `Mishka.csproj` version metadata (`Version`, `AssemblyVersion`, `FileVersion`, `InformationalVersion`) to `1.3.11`.
+
+---
+
 ## Version 1.3.10 (2026-12-08)
 
 ### 🐛 Bug Fixes

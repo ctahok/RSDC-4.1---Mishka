@@ -376,3 +376,10 @@ Used null-conditional operators (`?.`) to safely handle potential null values.
 - **Fix**: Switched `AboutWindow.xaml` to `SizeToContent="Height"` (`Width="420"`) with a `15px` spacer row.
 - **Build Reliability**: Added `Stop-Process` for running `Mishka` instances in `build.ps1` before `dotnet publish` so `artifacts/output/Mishka.exe` always updates cleanly.
 
+---
+
+## Decision: Switch from SetCursorPos to SendInput for Idle Timer Reset (v1.3.11 - 2026-12-09)
+
+- **Root Cause**: `SetCursorPos` only moves the pointer visually without injecting an input event into Windows' raw input queue, so `GetLastInputInfo` and the screensaver/lock-screen idle timer never reset. Additionally, `SetThreadExecutionState` only blocks sleep/display-off (not screensaver/lock), and `ChkZenMode_Checked`/`Unchecked` called `Start()` which returned early when `isRunning` was already `true`.
+- **Fix**: Switched to `SendInput` (`INPUT_MOUSE` + `MOUSEEVENTF_MOVE`): `dx=0, dy=0` for Zen Mode (resets idle timer without moving cursor) and `dx=±5, dy=0` for Physical Mode (visible jiggle + idle timer reset). Filtered self-generated `SendInput` timestamps in `UserActivityMonitorLoop()` and added `MouseSimulator.SetZenMode()`.
+
